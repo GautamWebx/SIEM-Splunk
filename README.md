@@ -6,6 +6,7 @@ Ingest and analyze SSH authentication logs (`ssh_logs.json`) in Splunk Enterpris
 Tools & Environment
 * SIEM: Splunk Enterprise (Windows)
 * Dataset: `ssh_logs.json` (1,200 Zeek-formatted SSH events)
+* Framework: MITRE ATT&CK (`T1110`, `T1046`, `T1021.004`)
 
 Key SPL Queries Used
 
