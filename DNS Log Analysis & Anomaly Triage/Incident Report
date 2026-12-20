@@ -1,0 +1,29 @@
+Incident Report: High-Volume Reverse DNS (PTR) NXDOMAIN Anomaly
+
+1. Executive Summary
+* Incident ID: INC-SIEM-003
+* Log Source: `dns.log.gz` (Splunk Sourcetype: `DNS_logs`, 422,130 total events)
+* Severity: Low / Informational (Pending host verification)
+* Verdict: Benign Anomaly / Likely Misconfiguration (Requires Internal Recon Check)
+* Summary: Analysis of 422,130 DNS log events in Splunk identified an unusual spike of 7,156 Reverse DNS (`PTR`) queries for `44.206.168.192.in-addr.arpa` (resolving internal IP `192.168.206.44`), all originating from internal host `192.168.202.83` and returning `NXDOMAIN`. Rather than external malware C2, this indicates either a misconfigured internal service/logging tool repeatedly attempting reverse lookups or noisy internal discovery activity.
+
+2. Network & Asset Details
+* Source IP: `192.168.202.83` (Ephemeral UDP source ports, e.g., `54882`, `44606`, `48639`)
+* Destination IP (DNS Server): `192.168.207.4`
+* Destination Port / Protocol: `53 / UDP`
+* Queried FQDN: `44.206.168.192.in-addr.arpa` (Reverse lookup for `192.168.206.44`)
+* DNS Query Type / Response: `PTR` / `NXDOMAIN`
+
+3. Investigation & SPL Analysis
+1. Baseline Traffic Analysis:
+   * Queried `sourcetype=DNS_logs | top fqdn, src_ip` across 422,130 events to identify top talkers and anomalous query volumes.
+   * Flagged `44.206.168.192.in-addr.arpa` (7,156 queries; 1.69% of total DNS traffic) from `192.168.202.83`.
+2. Protocol & Response Verification:
+   * Filtered `fqdn="44.206.168.192.in-addr.arpa"` and confirmed 100% of queries originated from `192.168.202.83` and received `NXDOMAIN` responses from `192.168.207.4`.
+3. Connection Metadata Extraction:
+   * Extracted source/destination IP and port mappings via `| table src_ip, src_port, dst_ip, dst_port` to verify standard DNS port 53 usage and rule out non-standard port tunneling.
+
+4. Recommendations & Next Steps
+* Verify Host Activity: Check running services/scheduled tasks on `192.168.202.83` to determine why it is repeatedly querying `192.168.206.44`.
+* DNS Hygiene: If `192.168.206.44` is an active internal server, add a valid PTR record in the internal DNS zone (`192.168.207.4`) to eliminate unnecessary `NXDOMAIN` noise.
+* SIEM Tuning: Exclude known benign internal PTR noise from high-severity NXDOMAIN/DGA alert rules to reduce SOC L1 alert fatigue.
