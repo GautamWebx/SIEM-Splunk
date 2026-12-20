@@ -1,1 +1,43 @@
-as
+Incident Report: Internal SSH Brute Force & Port Scanning Activity
+
+1. Executive Summary
+* Incident ID: INC-SIEM-002
+* Log Source: `ssh_logs.json` (Splunk Index: `ssh_logs`, Sourcetype: `ssh_logs`)
+* Severity: Medium (Escalatable to High if post-brute-force login is confirmed)
+* Verdict: True Positive (Suspicious Internal Brute Force & Reconnaissance)
+* Summary: Analysis of 1,200 SSH log events in Splunk revealed widespread failed SSH login attempts (305 events), repeated multi-failure authentication bursts (303 events), and a sudden spike of 286 unauthenticated SSH connections originating from the `10.0.0.0/24` subnet targeting servers in `10.0.1.0/24`. A scheduled Splunk alert (`Brute_force`) was configured to detect ongoing brute-force activity.
+
+2. Scope & Affected Assets
+* Source Subnet (Originating Hosts): `10.0.0.0/24` (Top offenders: `10.0.0.30`, `10.0.0.28`, `10.0.0.14`, `10.0.0.18`)
+* Target Subnet (SSH Servers): `10.0.1.0/24` (Primary targets: `10.0.1.1`, `10.0.1.4`, `10.0.1.6`, `10.0.1.10`, `10.0.1.12`)
+* Timestamp of Unauthenticated Burst: `2025-04-24 15:50:09`
+
+3. Investigation & SPL Analysis
+1. Baseline Event Triage:
+   * Ran `index="ssh_logs" | stats count by event_type` across 1,200 events and observed an unusually high ratio of failed/unauthenticated traffic (894 abnormal events vs. 306 successful logins).
+2. Failed Login & Brute Force Detection:
+   * Isolated `Failed SSH Login` events by `id.orig_h`; `10.0.0.30` led with 11 failed logins, followed by `10.0.0.21`, `10.0.0.33`, `10.0.0.46`, and `10.0.0.48` (10 each).
+   * Mapped `Multiple Failed Authentication Attempts` by source-destination pairs (`id.orig_h`, `id.resp_h`), identifying `10.0.0.28` -> `10.0.1.1`** as the top brute-force pair (5 events).
+3. Reconnaissance / Scanning Analysis:
+   * Analyzed `Connection Without Authentication` using `timechart count by id.orig_h`.
+   * Discovered all 286 unauthenticated connections spiked simultaneously at `2025-04-24 15:50:09` (`10.0.0.14` and `10.0.0.18` with 13 attempts each), indicating automated SSH scanning or banner grabbing.
+4. Alerting & Detection Engineering:
+   * Configured a scheduled Splunk alert (`Brute_force`, Severity: Medium) to automatically log triggered alerts for repeated authentication failures.
+
+4. Key Indicators (Internal IPs)
+| Role | IP Address | Observed Activity |
+| :--- | :--- | :--- |
+| Top Failed Login Source | `10.0.0.30` | 11 `Failed SSH Login` events |
+| Top Brute-Force Source | `10.0.0.28` | 5 `Multiple Failed Authentication Attempts` targeting `10.0.1.1` |
+| Top Scanner Sources | `10.0.0.14`, `10.0.0.18` | 13 `Connection Without Authentication` events each in a single burst |
+| Primary Target Server | `10.0.1.1` | Targeted by both brute force (`10.0.0.28`) and scanning (`10.0.0.18`) |
+
+5. MITRE ATT&CK Mapping
+* Credential Access: Brute Force (`T1110`)
+* Discovery: Network Service Discovery (`T1046`)
+* Lateral Movement: Remote Services: SSH (`T1021.004`)
+
+6. Containment & Recommendations
+* Immediate Action: Verify with network/IT admins whether `10.0.0.14`, `10.0.0.18`, `10.0.0.28`, and `10.0.0.30` are authorized vulnerability scanners or compromised internal workstations.
+* Correlation Check (L2 Escalation): Cross-reference `10.0.0.28` and `10.0.0.30` against the `Successful SSH Login` logs to confirm whether any brute-force attempt resulted in unauthorized access.
+* Hardening: Enforce SSH key-based authentication, disable password/root SSH logins, and implement `fail2ban` or rate-limiting on `10.0.1.0/24` servers.
