@@ -13,7 +13,7 @@ Use **Splunk Enterprise** to ingest, parse, and analyze network and authenticati
 **Projects Included**
 | # | Investigation | Dataset Size | Key Outcome | Report |
 | :--- | :--- | :--- | :--- | :--- |
-| **01** | **SSH Brute Force & Reconnaissance Analysis** | 1,200 events | Detected internal brute-force pairs, a 286-event scanning burst, and configured a scheduled Splunk alert (`Brute_force`). | [Incident Report](./SSH-Login-Analysis/Incident-Report) |
+| **01** | **SSH Brute Force & Reconnaissance Analysis** | 1,200 events | Detected internal brute-force pairs, a 286-event scanning burst, and configured a scheduled Splunk alert (`Brute_force`). | [Incident Report]([./SSH-Login-Analysis/Incident-Report]) |
 | **02** | **DNS Log Analysis & False Positive Triage** | 422,130 events | Investigated 7,156 `NXDOMAIN` alerts for `44.206.168.192.in-addr.arpa` and ruled out C2 by decoding it as an internal Reverse DNS (`PTR`) misconfiguration. | [Incident Report](./DNS-Analysis/Incident-Report.md) |
 
 =======================================================================================================================================
