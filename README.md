@@ -14,7 +14,7 @@ Use **Splunk Enterprise** to ingest, parse, and analyze network and authenticati
 | # | Investigation | Dataset Size | Key Outcome | Report |
 | :--- | :--- | :--- | :--- | :--- |
 | **01** | **SSH Brute Force & Reconnaissance Analysis** | 1,200 events | Detected internal brute-force pairs, a 286-event scanning burst, and configured a scheduled Splunk alert (`Brute_force`). | [Incident Report](https://github.com/GautamWebx/SIEM-Splunk/blob/efbbe9260da240cce9ed3788dd347eeae20cb7a1/SSH%20Login%20Analysis/Incident%20Report) |
-| **02** | **DNS Log Analysis & False Positive Triage** | 422,130 events | Investigated 7,156 `NXDOMAIN` alerts for `44.206.168.192.in-addr.arpa` and ruled out C2 by decoding it as an internal Reverse DNS (`PTR`) misconfiguration. | [Incident Report](./DNS-Analysis/Incident-Report.md) |
+| **02** | **DNS Log Analysis & False Positive Triage** | 422,130 events | Investigated 7,156 `NXDOMAIN` alerts for `44.206.168.192.in-addr.arpa` and ruled out C2 by decoding it as an internal Reverse DNS (`PTR`) misconfiguration. | [Incident Report](https://github.com/GautamWebx/SIEM-Splunk/blob/dc90f633187e3ae28ab044ace77a8a4ba7906a0d/DNS%20Log%20Analysis%20%26%20Anomaly%20Triage/Incident%20Report) |
 
 =======================================================================================================================================
 
